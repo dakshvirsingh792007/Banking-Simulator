@@ -122,14 +122,18 @@ public class Accounts {
             if (s.equalsIgnoreCase("CANCEL")) {
                 return null;
             }
-            if (!s.matches("[A-Za-z]+( [A-Za-z]+)*")) {
-                System.out.println("  ERROR: Name can contain only letters and spaces.");
-            } else if (s.length() < 2 || s.length() > 30) {
-                System.out.println("  ERROR: Name must be 2 to 30 characters long.");
-            } else {
+            String problem = nameProblem(s);
+            if (problem == null) {
                 return s;
             }
+            System.out.println("  ERROR: " + problem);
         }
+    }
+
+    static String nameProblem(String s) {
+        if (!s.matches("[A-Za-z]+( [A-Za-z]+)*")) return "Name can contain only letters and spaces.";
+        if (s.length() < 2 || s.length() > 30) return "Name must be 2 to 30 characters long.";
+        return null;
     }
 
     private static String readMobile() {
@@ -138,16 +142,23 @@ public class Accounts {
             if (s.equalsIgnoreCase("CANCEL")) {
                 return null;
             }
-            if (!s.matches("\\d{10}")) {
-                System.out.println("  ERROR: Mobile number must be exactly 10 digits (numbers only).");
-            } else if (s.charAt(0) < '6') {
-                System.out.println("  ERROR: Mobile number must start with 6, 7, 8 or 9.");
-            } else if (bank.isMobileUsed(s)) {
-                System.out.println("  ERROR: An account already exists with this mobile number.");
-            } else {
+            String problem = mobileProblem(s);
+            if (problem == null) {
                 return s;
             }
+            System.out.println("  ERROR: " + problem);
         }
+    }
+
+    static String mobileProblem(String s) {
+        if (!s.matches("\\d{10}")) return "Mobile number must be exactly 10 digits (numbers only).";
+        if (s.charAt(0) < '6') return "Mobile number must start with 6, 7, 8 or 9.";
+        if (bank.isMobileUsed(s)) return "An account already exists with this mobile number.";
+        return null;
+    }
+
+    static double minimumOpening(boolean savings) {
+        return savings ? SAVINGS_OPENING : CURRENT_OPENING;
     }
 
     // 1 = savings, 2 = current, 0 = cancel
@@ -190,7 +201,7 @@ public class Accounts {
     }
 
     // returns null if password is ok
-    private static String passwordProblem(String p, String name) {
+    static String passwordProblem(String p, String name) {
         if (p.length() < 8 || p.length() > 20) {
             return "Password must be 8 to 20 characters long.";
         }

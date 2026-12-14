@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ Bank Transaction Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080c0a;--paper:#111a14;--ink:#f0fff4;--mute:#7a9e82;--line:#00e67638;--green:#00e676;--dim:#0a2e14;--in:#00e676;--out:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif}
+h1,h2,h3,.brand,.bal{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.15}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);margin:0 0 14px}h2{font-size:1.6rem;margin:0 0 12px}h3{font-size:1.35rem;margin:0 0 6px}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+header{background:#0e1410;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-block:14px}
+.brand{font-size:1.75rem;color:var(--green)}.brand span{color:var(--ink)}
+.hero{background:linear-gradient(135deg,#080c0a,#0a1a0e 50%,#0e2415);padding:40px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+.card{background:linear-gradient(145deg,#111a14,#162019);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:22px;box-shadow:0 0 32px #00e67614}
+.features{padding-top:28px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:var(--green);padding:0;border:0}
+[aria-invalid=true]{border-color:var(--out)}
+button{font:inherit;font-weight:600;padding:9px 18px;border:1.5px solid var(--green);border-radius:6px;background:var(--green);color:#080c0a;cursor:pointer;margin:14px 8px 0 0}
+button.alt{background:none;color:var(--green)}
+header button{margin-top:0}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.err{color:var(--out);margin:4px 0 0}.note{color:var(--mute);font-size:.95rem;margin:4px 0}
+.balance,.emi-top{background:linear-gradient(135deg,var(--dim),#0e2e18)}
+.bal{font-size:2.8rem;color:var(--green)}
+.donut{width:110px;height:110px;border-radius:50%;margin:16px 0;mask:radial-gradient(transparent 52%,#000 53%)}
+.scroll{overflow:auto;max-height:480px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--green);position:sticky;top:0;background:var(--dim)}.n{text-align:right}.in{color:var(--in)}.out{color:var(--out)}
+footer{background:#0e1410;border-top:1px solid var(--line);color:var(--mute);padding:22px 0;margin-top:20px}
+.emi-wrap{max-width:1468px;margin:auto;padding:56px 18px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:start}
+.box{background:linear-gradient(145deg,#111a14,#162019);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 32px #00e67626;overflow:hidden}
+.params{padding:44px 50px 56px}.params h2{margin:0}.sub{color:var(--mute);margin:0;padding-bottom:28px;border-bottom:1px solid #00e6761f}
+.emi-wrap label{display:flex;justify-content:space-between;align-items:baseline;margin:38px 0 14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);font-size:1.1rem}
+label span:last-child{font:700 1.4rem "Cormorant Garamond",serif}
+.emi-wrap input[type=range]{-webkit-appearance:none;appearance:none;display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--green) var(--pct),#ffffff14 var(--pct))}
+.emi-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--green);border:3px solid var(--paper);box-shadow:0 0 12px #00e67652}
+.ends{display:flex;justify-content:space-between;font-size:.82rem;color:#4a6b52;margin-top:12px}
+.top{background:linear-gradient(135deg,var(--dim),#0e2e18);padding:40px 50px;border-bottom:1px solid var(--line)}
+.tag{color:var(--green);font-size:.82rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;margin:0}
+.big{font:700 clamp(2.8rem,6vw,5rem)/1.15 "Cormorant Garamond",serif;color:var(--green)}
+.quad{display:grid;grid-template-columns:1fr 1fr}
+.quad div{padding:32px 50px;border-bottom:1px solid #00e6761f}.quad div:nth-child(odd){border-right:1px solid #00e6761f}
+.quad small{display:block;color:var(--mute);font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
+.quad b{font:700 1.9rem "Cormorant Garamond",serif}.quad b.in{color:var(--green)}
+.ring{display:flex;align-items:center;gap:46px;padding:42px 56px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:12px}.dot.i{background:#4a6b52}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:60px 0 26px}.head h2{font-size:2.7rem;margin:0}
+.head button{margin:0;border-radius:0;border-color:var(--line);background:none;color:var(--mute);text-transform:uppercase;font-size:.85rem;padding:8px 22px}
+.head button.on{background:var(--dim);color:var(--green)}
+.emi-wrap th,.emi-wrap td{text-align:right;padding:17px 26px;position:static}
+.emi-wrap th:first-child,.emi-wrap td:first-child{text-align:left;color:var(--mute)}
+.emi-wrap th:first-child{color:var(--green)}
+.emi-wrap th{text-transform:uppercase;letter-spacing:1.5px;font-size:.8rem}
+.pr{color:var(--green);font-weight:600}.it{color:var(--mute)}
+@media(max-width:960px){.grid{grid-template-columns:1fr;gap:24px}.params,.top,.quad div,.ring{padding:24px}.emi-wrap th,.emi-wrap td{padding:12px}}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.gallery img{width:100%;height:200px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:var(--dim);box-shadow:0 0 32px #00e67626}
+.gallery img:first-child{grid-column:1/-1;height:320px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// No banking rules here: the page sends input to the Java API and shows the reply.
+let token = null, view = "create", action = "deposit", mode = "mini", sort = 1, me = null, receipt = null, flash = "";
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+async function api(path, data) {
+  try {
+    const res = await fetch("/api/" + path, {method: data ? "POST" : "GET",
+      headers: {"X-API-Key": "__API_KEY__", ...(token && {"X-Token": token})}, body: data && new URLSearchParams(data)});
+    const out = await res.json();
+    if (res.status === 401) { token = me = null; view = "login"; flash = "Please sign in again."; render(); return null; }
+    return out;
+  } catch (e) {
+    alert("Can't reach the Java server. Run: java Server");
+    return null;
+  }
+}
+
+const field = (id, label, type = "text") =>
+  `<label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="off"><p class="err" id="${id}-e" role="alert"></p>`;
+function showErrors(errors) {
+  app.querySelectorAll("input").forEach(i => {
+    $(i.id + "-e").textContent = errors[i.id] || "";
+    i.setAttribute("aria-invalid", !!errors[i.id]);
+  });
+}
+const isCredit = t => t.type === "DEPOSIT" || t.type === "TRANSFER IN";
+const table = list => `<div class="scroll"><table><tr><th>ID</th><th>Date and time</th><th>Type</th><th class="n">Amount (₹)</th><th class="n">Balance (₹)</th><th>Note</th></tr>${list.map(t =>
+  `<tr><td>${t.id}</td><td>${t.time}</td><td>${t.type}</td><td class="n ${isCredit(t) ? "in" : "out"}">${isCredit(t) ? "+" : "−"}${money(t.amount)}</td><td class="n">${money(t.balance)}</td><td>${t.note}</td></tr>`).join("")}</table></div>`;
+const tab = (key, value, label, on) => `<button class="${on ? "" : "alt"}" data-${key}="${value}">${label}</button>`;
+const receiptBox = () => receipt ? `<section class="card" aria-live="polite"><h2>Transaction receipt</h2>${table([receipt])}</section>` : "";
+
+let hidden = false;
+let showEmi = false, emiView = "monthly", emiCall = 0, emiTimer;
+const emiIn = {loan: 5000000, rate: 8.5, years: 20};
+const rupees = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const short = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + "Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(2) + "L" : rupees(n);
+const slider = (key, label, min, max, step, lo, hi) =>
+  `<label for="${key}"><span>${label}</span><span id="${key}-v"></span></label><input type="range" id="${key}" data-slider="1" min="${min}" max="${max}" step="${step}" value="${emiIn[key]}"><div class="ends"><span>${lo}</span><span>${hi}</span></div>`;
+function labels() {
+  $("loan-v").textContent = short(emiIn.loan);
+  $("rate-v").textContent = emiIn.rate.toFixed(2) + "%";
+  $("years-v").textContent = emiIn.years + (emiIn.years > 1 ? " years" : " year");
+  app.querySelectorAll("[data-slider]").forEach(i => i.style.setProperty("--pct", (i.value - i.min) / (i.max - i.min) * 100 + "%"));
+}
+function renderEmi() {
+  const toggle = (v, t) => `<button type="button" class="${emiView === v ? "on" : ""}" data-emiview="${v}">${t}</button>`;
+  app.innerHTML = page(me ? `<button class="alt" data-logout="1">Log out</button>` : "", `<div class="emi-wrap"><p class="err" id="emi-e" role="alert"></p>
+    <div class="grid"><section class="box params"><h2>Loan Parameters</h2><p class="sub">Drag the sliders to set your values</p>
+      ${slider("loan", "Loan amount", 500000, 50000000, 100000, "₹5L", "₹5Cr")}${slider("rate", "Annual interest rate", 5, 20, 0.1, "5%", "20%")}${slider("years", "Loan tenure", 1, 30, 1, "1 Yr", "30 Yrs")}</section>
+      <section class="box" id="emiSum"><div class="top">Calculating…</div></section></div>
+    <div class="head"><div><p class="tag">Payment schedule</p><h2>Amortisation Table</h2></div><div>${toggle("monthly", "Monthly")}${toggle("yearly", "Yearly")}</div></div>
+    <section class="box" id="emiRows"></section></div>`);
+  labels();
+  loadEmi();
+}
+async function loadEmi() {
+  const call = ++emiCall;
+  const out = await api("emi?" + new URLSearchParams({...emiIn, view: emiView}));
+  if (!out || call !== emiCall || !showEmi) return;
+  $("emi-e").textContent = out.errors ? out.errors.emi : "";
+  if (out.errors) return;
+  const i = out.interestPct, p = 100 - i, c = 2 * Math.PI * 47;
+  const arc = (pct, from, colour) => `<circle cx="56" cy="56" r="47" fill="none" stroke="${colour}" stroke-width="17" stroke-dasharray="${pct / 100 * c} ${c}" transform="rotate(${from * 3.6 - 90} 56 56)"/>`;
+  const stat = (label, value, cls = "") => `<div><small>${label}</small><b class="${cls}">${value}</b></div>`;
+  $("emiSum").innerHTML = `<div class="top"><p class="tag">Monthly EMI</p><div class="big">${rupees(out.emi)}</div><p class="note">per month for ${out.months} months</p></div>
+    <div class="quad">${stat("Principal amount", short(out.principal), "in")}${stat("Total interest", short(out.interest))}${stat("Total payment", short(out.total))}${stat("Interest ratio", i + "%", "in")}</div>
+    <div class="ring"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Principal ${p}%, interest ${i}%">${arc(p, 0, "#00e676")}${arc(i, p, "#4a6b52")}</svg>
+    <div><p><span class="dot"></span>Principal &nbsp; <b>${p}%</b></p><p><span class="dot i"></span>Interest &nbsp; <b>${i}%</b></p></div></div>`;
+  const row = (label, a, b, d, e) => `<tr><td>${label}</td><td>${a}</td><td class="pr">${b}</td><td class="it">${d}</td><td>${e}</td></tr>`;
+  $("emiRows").innerHTML = `<div style="overflow-x:auto"><table><tr><th>Period</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr>${out.rows.map(r =>
+    row(r.label, rupees(r.emi), rupees(r.principal), rupees(r.interest), rupees(r.balance))).join("")}${row("Total (full term)", rupees(out.total), rupees(out.principal), rupees(out.interest), "—")}</table></div>
+    ${emiView === "monthly" && out.months > 60 ? `<p class="note" style="text-align:center">Showing first 60 of ${out.months} months. Choose Yearly for the full term.</p>` : ""}`;
+}
+app.addEventListener("input", e => {
+  if (!e.target.dataset.slider) return;
+  emiIn[e.target.id] = Number(e.target.value);
+  labels();
+  clearTimeout(emiTimer);
+  emiTimer = setTimeout(loadEmi, 200);
+});
+const page = (nav, body) => `<header><div class="wrap"><div class="brand">XYZ <span>Bank</span></div><nav>${tab("emi", showEmi ? "0" : "1", showEmi ? (me ? "My account" : "Home") : "EMI Calculator", false)}${nav}</nav></div></header>${body}
+  <footer><div class="wrap">XYZ Bank Transaction Simulator. A student demo project, not a real bank. Photos from Unsplash.</div></footer>`;
+
+const photo = (id, alt) => `<img src="https://unsplash.com/photos/${id}/download?force=true&w=900" alt="${alt}" onerror="this.style.visibility='hidden'">`;
+const gallery = `<div class="gallery">${photo("qjBnhje7bVk", "Person holding a credit card and a phone")}${photo("75hT3SBCe-o", "Credit card held next to a calculator")}${photo("4buXXpk8d3A", "Person holding a card in front of a computer")}</div>`;
+
+function render() {
+  if (showEmi) return renderEmi();
+  const note = flash ? `<section class="card" role="status">${flash}</section>` : "";
+  if (!me) {
+    const create = view === "create";
+    const form = create
+      ? `<h2>Open an account</h2>${field("name", "Full name")}${field("mobile", "10-digit mobile number", "tel")}
+        <label for="type">Account type</label><select id="type"><option value="1">Savings</option><option value="2">Current</option></select>
+        ${field("password", "Password", "password")}<p class="note">8 to 20 characters with uppercase, lowercase, digit and special character.</p>
+        ${field("confirm", "Confirm password", "password")}${field("opening", "Opening deposit (₹)")}<button>Create account</button>`
+      : `<h2>Secure sign in</h2>${field("number", "Account number")}${field("password", "Password", "password")}<button>Sign in</button>`;
+    app.innerHTML = page(tab("view", "login", "Sign in", !create) + tab("view", "create", "Open account", create),
+      `<div class="hero"><div class="wrap cols"><div><h1>Banking made simple</h1><p>Open an account, move money and track every rupee from one place.</p>${gallery}</div>
+        <div>${note}<section class="card"><form novalidate>${form}<button type="button" class="alt" data-peek="1">Show password</button></form></section></div></div></div>
+      <div class="wrap">${receiptBox()}<div class="cols features">
+        <section class="card"><h3>Savings account</h3><p>Open with ₹500. Keep a ₹500 minimum balance. Withdraw or transfer up to ₹25,000 at a time.</p></section>
+        <section class="card"><h3>Current account</h3><p>Open with ₹1,000. Overdraft up to ₹5,000 for day-to-day business.</p></section>
+        <section class="card"><h3>Instant statements</h3><p>Get a receipt for each transaction, plus mini and full statements.</p></section></div></div>`);
+    return;
+  }
+  const names = {deposit: "Deposit", withdraw: "Withdraw", transfer: "Transfer"};
+  app.innerHTML = page(`<button class="alt" data-logout="1">Log out</button>`, `<div class="wrap" style="padding-top:28px">
+    <h2>Welcome, ${me.name}</h2><div class="cols">
+    <section class="card balance"><p class="note">${me.type} account · ${me.number}</p><p class="note">Available balance</p>
+      <div class="bal">${hidden ? "₹ ••••••" : "₹" + money(me.balance)}</div><p class="note">${me.rules}</p><button class="alt" data-hide="1">${hidden ? "Show" : "Hide"} balance</button></section>
+    <section class="card"><h2>Quick actions</h2>${Object.keys(names).map(k => tab("action", k, names[k], k === action)).join("")}<form novalidate>
+      ${action === "transfer" ? field("to", "Receiver account number") : ""}${field("amount", "Amount (₹)")}<button>${names[action]}</button></form></section></div>
+    ${receiptBox()}
+    <section class="card"><h2>${mode === "mini" ? "Recent transactions" : "Full statement"}</h2>${table(me.history)}
+    ${mode === "full" ? `<label for="sort">Sort by</label><select id="sort">${["Oldest first", "Latest first", "Highest amount first"].map((t, i) => `<option value="${i + 1}" ${sort === i + 1 ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
+    <button class="alt" data-mode="1">${mode === "mini" ? "View full statement" : "Show last 5"}</button></section></div>`);
+}
+
+async function load() {
+  const out = await api(`me?mode=${mode}&sort=${sort}`);
+  if (out) { me = out; render(); }
+}
+
+app.addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = {};
+  e.target.querySelectorAll("input,select").forEach(i => data[i.id] = i.value);
+  const button = e.target.querySelector("button");
+  button.disabled = true;
+  const out = await api(me ? action : view === "create" ? "accounts" : "login", data);
+  button.disabled = false;
+  if (!out) return;
+  if (out.locked) { view = "create"; flash = out.locked; return render(); }
+  if (out.errors) return showErrors(out.errors);
+  receipt = out.receipt || null;
+  flash = "";
+  if (me) return load();
+  if (out.token) { token = out.token; action = "deposit"; mode = "mini"; return load(); }
+  view = "login";
+  flash = `Account created. Your account number is <b>${out.number}</b>.`;
+  render();
+});
+app.addEventListener("click", async e => {
+  const d = e.target.dataset;
+  if (d.peek) {
+    const show = e.target.textContent === "Show password";
+    app.querySelectorAll("#password,#confirm").forEach(i => i.type = show ? "text" : "password");
+    e.target.textContent = show ? "Hide password" : "Show password";
+  }
+  else if (d.hide) { hidden = !hidden; render(); }
+  else if (d.emi) { showEmi = d.emi === "1"; render(); }
+  else if (d.emiview) { emiView = d.emiview; app.querySelectorAll("[data-emiview]").forEach(b => b.className = b === e.target ? "on" : ""); loadEmi(); }
+  else if (d.view) { view = d.view; flash = ""; receipt = null; render(); }
+  else if (d.action) { action = d.action; receipt = null; render(); }
+  else if (d.mode) { mode = mode === "mini" ? "full" : "mini"; load(); }
+  else if (d.logout) { await api("logout", {}); token = me = receipt = null; view = "login"; flash = "Logged out successfully."; render(); }
+});
+app.addEventListener("change", e => { if (e.target.id === "sort") { sort = Number(e.target.value); load(); } });
+render();
+</script>
+</body>
+</html>

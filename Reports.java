@@ -40,6 +40,10 @@ class Transaction implements Comparable<Transaction> {
         return amount;
     }
 
+    String getType() { return type; }
+    double getBalanceAfter() { return balanceAfter; }
+    String getNote() { return note; }
+
     // sort by order they were made
     @Override
     public int compareTo(Transaction other) {
@@ -62,6 +66,13 @@ class Reports {
         System.out.println(t);
         System.out.printf("Current balance: %.2f%n", acc.getBalance());
         System.out.println("-----------------------------------");
+    }
+
+    // 1 = oldest, 2 = latest, 3 = highest amount
+    static void sortBy(ArrayList<Transaction> list, int sort) {
+        Collections.sort(list);
+        if (sort == 2) Collections.reverse(list);
+        if (sort == 3) list.sort(Comparator.comparingDouble(Transaction::getAmount).reversed());
     }
 
     // last 5, newest first
@@ -93,14 +104,7 @@ class Reports {
             sort = Accounts.readInt("Enter choice: ");
         }
 
-        if (sort == 2) {
-            Collections.sort(list);
-            Collections.reverse(list);
-        } else if (sort == 3) {
-            list.sort(Comparator.comparingDouble(Transaction::getAmount).reversed());
-        } else {
-            Collections.sort(list);
-        }
+        sortBy(list, sort);
 
         System.out.println("---------------- STATEMENT ----------------");
         Iterator<Transaction> it = list.iterator();

@@ -215,17 +215,11 @@ class Transactions {
             if (text.equalsIgnoreCase("CANCEL")) {
                 return;
             }
-            if (!text.matches("\\d{1,9}")) {
-                System.out.println("  ERROR: Account number must contain digits only.");
-                continue;
-            }
-            Account found = Accounts.bank.find(Integer.parseInt(text));
-            if (found == null) {
-                System.out.println("  ERROR: Receiver account not found.");
-            } else if (found == acc) {
-                System.out.println("  ERROR: You cannot transfer to your own account.");
+            String problem = receiverProblem(acc, text);
+            if (problem != null) {
+                System.out.println("  ERROR: " + problem);
             } else {
-                receiver = found;
+                receiver = Accounts.bank.find(Integer.parseInt(text));
             }
         }
         while (true) {
@@ -257,29 +251,33 @@ class Transactions {
 
     // checks if amount is valid
     static double parseAmount(String s) {
+        String problem = amountProblem(s);
+        if (problem != null) {
+            System.out.println("  ERROR: " + problem);
+            return -1;
+        }
+        return Double.parseDouble(s);
+    }
+
+    static String amountProblem(String s) {
         double v;
         try {
             v = Double.parseDouble(s);
         } catch (NumberFormatException e) {
-            System.out.println("  ERROR: '" + s + "' is not a valid amount.");
-            return -1;
+            return "'" + s + "' is not a valid amount.";
         }
-        if (Double.isNaN(v) || Double.isInfinite(v)) {
-            System.out.println("  ERROR: '" + s + "' is not a valid amount.");
-            return -1;
-        }
-        if (v <= 0) {
-            System.out.println("  ERROR: Amount must be greater than zero.");
-            return -1;
-        }
-        if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6) {
-            System.out.println("  ERROR: Amount can have at most 2 decimal places.");
-            return -1;
-        }
-        if (v > MAX_AMOUNT) {
-            System.out.println("  ERROR: Amount cannot exceed " + MAX_AMOUNT + " per transaction.");
-            return -1;
-        }
-        return v;
+        if (Double.isNaN(v) || Double.isInfinite(v)) return "'" + s + "' is not a valid amount.";
+        if (v <= 0) return "Amount must be greater than zero.";
+        if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6) return "Amount can have at most 2 decimal places.";
+        if (v > MAX_AMOUNT) return "Amount cannot exceed " + MAX_AMOUNT + " per transaction.";
+        return null;
+    }
+
+    static String receiverProblem(Account from, String text) {
+        if (!text.matches("\\d{1,9}")) return "Account number must contain digits only.";
+        Account found = Accounts.bank.find(Integer.parseInt(text));
+        if (found == null) return "Receiver account not found.";
+        if (found == from) return "You cannot transfer to your own account.";
+        return null;
     }
 }
