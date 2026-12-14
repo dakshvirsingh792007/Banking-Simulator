@@ -67,6 +67,18 @@ label span:last-child{font:700 1.4rem "Cormorant Garamond",serif}
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
 .gallery img{width:100%;height:200px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:var(--dim);box-shadow:0 0 32px #00e67626}
 .gallery img:first-child{grid-column:1/-1;height:320px}
+.emi-wrap{max-width:1040px;padding-top:28px;font-size:.9rem}
+.grid{gap:24px}.box{border-radius:16px}
+.params{padding:24px 28px 30px}.sub{padding-bottom:14px}
+.emi-wrap h2{font-size:1.35rem}
+.emi-wrap label{margin:22px 0 10px;font-size:.85rem}label span:last-child{font-size:1.15rem}
+.ends{margin-top:6px}
+.top{padding:20px 28px}.big{font-size:2.8rem}
+.quad div{padding:14px 28px}.quad b{font-size:1.4rem}
+.ring{gap:28px;padding:18px 28px}.ring svg{width:84px;height:84px}.ring p{margin:4px 0}
+.head{margin:32px 0 14px}.emi-wrap .head h2{font-size:1.8rem}
+.emi-wrap th,.emi-wrap td{padding:9px 16px}
+@media(max-width:960px){.params,.top,.quad div,.ring{padding:18px}.emi-wrap th,.emi-wrap td{padding:8px}}
 </style>
 </head>
 <body>
@@ -155,10 +167,14 @@ app.addEventListener("input", e => {
   emiTimer = setTimeout(loadEmi, 200);
 });
 const page = (nav, body) => `<header><div class="wrap"><div class="brand">XYZ <span>Bank</span></div><nav>${tab("emi", showEmi ? "0" : "1", showEmi ? (me ? "My account" : "Home") : "EMI Calculator", false)}${nav}</nav></div></header>${body}
-  <footer><div class="wrap">XYZ Bank Transaction Simulator. A student demo project, not a real bank. Photos from Unsplash.</div></footer>`;
+  <footer><div class="wrap">XYZ Bank Transaction Simulator. A student demo project, not a real bank.</div></footer>`;
 
-const photo = (id, alt) => `<img src="https://unsplash.com/photos/${id}/download?force=true&w=900" alt="${alt}" onerror="this.style.visibility='hidden'">`;
-const gallery = `<div class="gallery">${photo("qjBnhje7bVk", "Person holding a credit card and a phone")}${photo("75hT3SBCe-o", "Credit card held next to a calculator")}${photo("4buXXpk8d3A", "Person holding a card in front of a computer")}</div>`;
+const photo = src => `<img src="${src}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`;
+const gallery = `<div class="gallery">${[
+  "https://t3.ftcdn.net/jpg/08/08/99/46/360_F_808994683_OUZEZt581lOYP0H2zGRXMZKJ5g87jkjx.jpg",
+  "https://m.foolcdn.com/media/dubs/original_images/original_imageshttpsg.foolcdn.comeditorialimages188413cash.jpeg",
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT77UHWEqi_wXTrqWMK6DvDIoaoc8tKrdrnZjELNxQiafXMdb7azX9J7rM&s=10"
+].map(photo).join("")}</div>`;
 
 function render() {
   if (showEmi) return renderEmi();
